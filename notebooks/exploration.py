@@ -46,6 +46,10 @@ temp_by_diag = df.groupby("diagnostic")["temperature"].mean()
 for diag, temp in temp_by_diag.items():
     print(f"{diag:12s} : {temp:.1f}°C")
 
+print("\n--- Nombre de patients en fonction du sexe et du diagnostic ---")
+analyse = df.groupby(["sexe", "diagnostic"]).size()
+print(analyse)
+
 print(f"\n{'=' * 50}")
 print(" Exploration terminee !")
 print(" Prochain lab : entrainer un modele ML")
