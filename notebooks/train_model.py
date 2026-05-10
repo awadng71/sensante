@@ -220,3 +220,65 @@ print(f"\nProbabilites par classe :")
 for classe, proba in zip(model_loaded.classes_, probas):
     bar = '#' * int(proba * 30)
     print(f"{classe:10s} : {proba:.1%} {bar}")
+
+# ===== UN NOUVEAU PATIENT ARRIVE AU CENTRE DE SANTE DE MEDINA =====
+nouveau_patient = {
+    'age': 64,
+    'sexe': 'M',
+    'temperature': 37,
+    'tension_sys': 110,
+    'toux': True,
+    'fatigue': False,
+    'maux_tete': False,
+    'region': 'Dakar'
+}
+
+# 1. Encoder les valeurs catégoriques (Transformation du texte en nombres)
+# On utilise .transform() et non .fit_transform() car l'encodeur est déjà entraîné
+sexe_enc = le_sexe_loaded.transform([nouveau_patient['sexe']])[0]
+region_enc = le_region_loaded.transform([nouveau_patient['region']])[0]
+
+# 2. Préparer le vecteur de features (L'ordre doit être identique au X_train)
+features = [
+    nouveau_patient['age'],
+    sexe_enc,
+    nouveau_patient['temperature'], 
+    nouveau_patient['tension_sys'],
+    int(nouveau_patient['toux']),    # Conversion du booléen True/False en 1/0
+    int(nouveau_patient['fatigue']), 
+    int(nouveau_patient['maux_tete']),
+    region_enc
+]
+
+# 3. Prédire le diagnostic et les probabilités
+diagnostic = model_loaded.predict([features])[0]
+probas = model_loaded.predict_proba([features])[0]
+proba_max = probas.max()
+
+# 4. Affichage des résultats
+print(f"\n--- Resultat du pre-diagnostic ---")
+print(f"Patient      : {nouveau_patient['sexe']}, {nouveau_patient['age']} ans")
+print(f"Diagnostic   : {diagnostic}")
+print(f"Probabilite  : {proba_max:.1%}")
+
+print(f"\nProbabilites par classe :")
+for classe, proba in zip(model_loaded.classes_, probas):
+    bar = '#' * int(proba * 30)
+    print(f"{classe:10s} : {proba:.1%} {bar}")
+
+
+# ===== ANALYSE DE L'IMPORTANCE DES FEATURES =====
+importances = model.feature_importances_
+
+# Création d'une liste triée des caractéristiques par importance
+feature_importance_list = sorted(
+    zip(feature_cols, importances), 
+    key=lambda x: x[1], 
+    reverse=True
+)
+
+print("--- Importance des variables dans le diagnostic ---")
+for name, imp in feature_importance_list:
+    # Création d'une barre visuelle pour l'importance
+    bar = "=" * int(imp * 50)
+    print(f"{name:15s} : {imp:.1%} {bar}")
