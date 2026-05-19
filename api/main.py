@@ -31,6 +31,17 @@ app = FastAPI(
     version="0.2.0"
 )
 
+from fastapi.middleware.cors import CORSMiddleware
+
+# Autoriser les requetes depuis le frontend
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # En dev : tout accepter
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 # --- Chargement du modele (une seule fois) ---
 print("Chargement du modele...")
 model = joblib.load("models/model.pkl")
@@ -40,6 +51,19 @@ feature_cols = joblib.load("models/feature_cols.pkl")
 print(f"Modele charge : {list(model.classes_)}")
 
 # --- Routes ---
+
+@app.get("/model-info", response_model=DiagnosticOutput)
+def model_info():
+    
+        return {
+             "type": type(model).__name__,
+        "nombre_arbres": model.n_estimators,
+        "classes": list(model.classes_),
+        "nombre_features": model.n_features_in_
+    
+    }
+
+
 @app.get("/health")
 def health_check():
     return {"status": "ok", "message": "SenSante API is running"}
@@ -56,6 +80,9 @@ def predict(patient: PatientInput):
             confiance="aucune",
             message=f"Sexe invalide : {patient.sexe}"
         )
+    
+
+
 
     # Encoder region
     try:
@@ -67,6 +94,7 @@ def predict(patient: PatientInput):
             confiance="aucune",
             message=f"Region inconnue : {patient.region}"
         )
+    
 
     # Features
     features = np.array([[
